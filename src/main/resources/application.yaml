@@ -1,0 +1,27 @@
+spring:
+  application:
+    name: inventory
+
+  # Chép từ order (lý do từng dòng ghi ở workspace). Runtime không migrate; test bật.
+  flyway:
+    enabled: false
+    validate-migration-naming: true
+    fail-on-missing-locations: true
+    postgresql:
+      transactional-lock: false
+    init-sqls:
+      - SET lock_timeout = '5s';
+      - SET ROLE inventory_owner;
+
+  threads:
+    virtual:
+      enabled: true
+
+  datasource:
+    hikari:
+      pool-name: inventory
+
+logging:
+  structured:
+    format:
+      console: ecs

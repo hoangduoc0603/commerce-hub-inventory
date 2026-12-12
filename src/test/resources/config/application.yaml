@@ -1,0 +1,4 @@
+# Chỉ trên classpath test. Đè application.yaml của src/main (lý do đặt ở đây, không ở registrar: xem workspace).
+spring:
+  flyway:
+    enabled: true

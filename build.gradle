@@ -1,0 +1,47 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '4.2.0'
+    id 'io.spring.dependency-management' version '1.1.7'
+}
+
+group = 'io.github.hoangduoc0603.commercehub'
+version = '0.0.1-SNAPSHOT'
+description = 'inventory'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+// Khung cho case 3 (docs/cases/03-oversell-ledger.md). Chỉ giữ thứ case cần: JdbcClient (ADR-0012), Flyway. Kafka
+// (consumer order.stock-demands, phát ShortOrderChanged), REST, JWT, Actuator, Dockerfile, CI thêm khi nối service.
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter-jdbc'
+    implementation 'org.springframework.boot:spring-boot-starter-flyway'
+
+    // UUIDv7 cho reservation, UUIDv5 cho Warehouse mặc định (ADR-0009). Cùng bản với channel-connector.
+    implementation 'com.fasterxml.uuid:java-uuid-generator:5.2.0'
+
+    implementation 'org.flywaydb:flyway-database-postgresql'
+    runtimeOnly 'org.postgresql:postgresql'
+
+    testImplementation 'org.springframework.boot:spring-boot-starter-jdbc-test'
+    testImplementation 'org.springframework.boot:spring-boot-starter-flyway-test'
+    testImplementation 'org.springframework.boot:spring-boot-testcontainers'
+    testImplementation 'org.testcontainers:testcontainers-junit-jupiter'
+    testImplementation 'org.testcontainers:testcontainers-postgresql'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}
+
+tasks.named('jar') {
+    enabled = false
+}
