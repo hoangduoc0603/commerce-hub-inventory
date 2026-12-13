@@ -4,8 +4,8 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+import com.zaxxer.hikari.HikariDataSource;
 import org.springframework.jdbc.core.simple.JdbcClient;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 
 // Đọc kết quả trực tiếp trong PostgreSQL bằng superuser (bỏ qua RLS). Chỉ cho test.
 final class InventoryDb {
@@ -13,7 +13,13 @@ final class InventoryDb {
     private final JdbcClient jdbc;
 
     InventoryDb(String url, String user, String password) {
-        this.jdbc = JdbcClient.create(new DriverManagerDataSource(url, user, password));
+        // Pool nhỏ: StockPropertyTests đọc vài chục câu mỗi bước, mở kết nối mới mỗi câu thì chậm gấp nhiều lần.
+        HikariDataSource dataSource = new HikariDataSource();
+        dataSource.setJdbcUrl(url);
+        dataSource.setUsername(user);
+        dataSource.setPassword(password);
+        dataSource.setMaximumPoolSize(4);
+        this.jdbc = JdbcClient.create(dataSource);
     }
 
     record StockRow(int onHand, int reserved, boolean declared) {

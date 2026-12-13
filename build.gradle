@@ -40,6 +40,10 @@ dependencies {
 
 tasks.named('test') {
     useJUnitPlatform()
+    // Tái hiện một ca của StockPropertyTests: ./gradlew test --tests StockPropertyTests -Dinventory.seed=7
+    if (System.getProperty('inventory.seed') != null) {
+        systemProperty 'inventory.seed', System.getProperty('inventory.seed')
+    }
 }
 
 tasks.named('jar') {
